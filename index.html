@@ -3,66 +3,76 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f6f4a">
+<meta name="theme-color" content="#f7f5f0">
 <title>食材成本小幫手</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 :root{
-  --bg:#f5f6f2; --card:#fff; --ink:#1d2420; --muted:#6b746e; --line:#e3e6e0;
-  --brand:#1f6f4a; --brand-soft:#e6f1ea; --warn:#b4541a; --warn-soft:#fbeee4;
-  --bad:#b3261e; --bad-soft:#fbe9e7; --ok:#2e7d32;
-  --r:12px;
+  --bg:#f7f5f0; --card:#fff; --ink:#1a1a1a; --muted:#77736b; --line:#e2ded5; --rule:#1a1a1a;
+  --brand:#2b4a3a; --brand-soft:#eef0ea; --warn:#a85a12; --warn-soft:#fbf3e8;
+  --bad:#c0291f; --bad-soft:#fcefed; --ok:#2b4a3a;
+  --r:3px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:15px;line-height:1.5}
-header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:14px 18px calc(10px) ;padding-top:max(14px,env(safe-area-inset-top))}
-header h1{margin:0;font-size:18px;font-weight:600;letter-spacing:.5px}
-header .sub{font-size:12px;opacity:.8}
-nav{display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);padding:6px 10px;position:sticky;top:58px;z-index:4}
-nav button{flex:0 0 auto;border:0;background:none;padding:8px 14px;border-radius:999px;font-size:14px;color:var(--muted);cursor:pointer}
-nav button.on{background:var(--brand-soft);color:var(--brand);font-weight:600}
-main{max-width:980px;margin:0 auto;padding:16px 14px 80px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
-.card h2{margin:0 0 10px;font-size:16px}
-.card h3{margin:14px 0 8px;font-size:14px;color:var(--muted);font-weight:600}
-.grid{display:grid;gap:12px}
-.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
-.kpi .l{font-size:12px;color:var(--muted)}
-.kpi .v{font-size:24px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:15px;line-height:1.55}
+header{position:sticky;top:0;z-index:5;background:var(--bg);color:var(--ink);padding:14px 18px 8px;padding-top:max(14px,env(safe-area-inset-top));max-width:980px;margin:0 auto}
+header h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.02em}
+header .sub{display:none}
+nav{display:flex;gap:0;overflow-x:auto;background:var(--bg);border-bottom:2px solid var(--rule);padding:0 14px;position:sticky;top:50px;z-index:4;max-width:980px;margin:0 auto}
+nav button{flex:0 0 auto;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;padding:10px 12px 8px;font-size:15px;color:var(--muted);cursor:pointer;border-radius:0}
+nav button.on{color:var(--ink);font-weight:700;border-bottom-color:var(--bad)}
+main{max-width:980px;margin:0 auto;padding:18px 14px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 10px;font-size:16px;font-weight:700}
+.card h3{margin:16px 0 8px;font-size:13px;color:var(--muted);font-weight:600}
+.grid{display:grid;gap:0}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.kpi{padding:14px 16px;border-right:1px solid var(--line)}
+.kpi:last-child{border-right:0}
+.kpi .l{font-size:13px;color:var(--muted)}
+.kpi .v{font-size:28px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .kpi .s{font-size:12px;color:var(--muted)}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
-th{font-size:12px;color:var(--muted);font-weight:600}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--rule)}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand)}
-.tag.up{background:var(--bad-soft);color:var(--bad)}
-.tag.warn{background:var(--warn-soft);color:var(--warn)}
-.tag.down{background:#e8f3ff;color:#1565c0}
+.tag{display:inline;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);background:none;padding:0}
+.tag.up{color:var(--bad)}
+.tag.warn{color:var(--warn)}
+.tag.down{color:#2a5d8f}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
 .row>label{flex:1 1 140px}
 label{display:block;font-size:12px;color:var(--muted)}
-input,select,textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);margin-top:3px}
-input:focus,select:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
-button.b{font:inherit;border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:8px;cursor:pointer;white-space:nowrap}
-button.p{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
-button.x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:18px;padding:2px 6px}
-button.link{border:0;background:none;color:var(--brand);cursor:pointer;padding:0;font:inherit}
+input,select,textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid #cfcac0;border-radius:var(--r);background:#fff;color:var(--ink);margin-top:3px}
+input:focus,select:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+button.b{font:inherit;border:1px solid #cfcac0;background:#fff;padding:9px 14px;border-radius:var(--r);cursor:pointer;white-space:nowrap;color:var(--ink)}
+button.b:hover{border-color:var(--ink)}
+button.p{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+button.x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;padding:2px 6px}
+button.x:hover{color:var(--bad)}
+button.link{border:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#bdb7ab;cursor:pointer;padding:0;font:inherit}
 .muted{color:var(--muted);font-size:13px}
-.empty{color:var(--muted);text-align:center;padding:20px;font-size:14px}
-.alert{border-left:4px solid var(--bad);background:var(--bad-soft);padding:10px 12px;border-radius:8px;margin:6px 0;font-size:14px}
-.alert.w{border-color:var(--warn);background:var(--warn-soft)}
-.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--brand)}
+.empty{color:var(--muted);padding:14px 0;font-size:14px}
+.alert{border-bottom:1px solid var(--line);padding:10px 0 10px 14px;margin:0;font-size:14px;position:relative}
+.alert::before{content:"";position:absolute;left:0;top:17px;width:6px;height:6px;background:var(--bad)}
+.alert.w::before{background:var(--warn)}
+.alert:last-child{border-bottom:0}
+.card>.alert:first-of-type{border-top:0}
+.bar{height:6px;background:#ece8df;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
 .bar i.over{background:var(--bad)}
 .line-item{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:6px;align-items:end;margin-bottom:6px}
 .dish-line{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:6px;align-items:end;margin-bottom:6px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2420;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:20}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:var(--r);font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:20;max-width:90vw}
 .toast.on{opacity:1}
 .hidden{display:none}
 @media (max-width:600px){
+  .kpi{border-right:0;border-bottom:1px solid var(--line)}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi:nth-child(odd){border-right:1px solid var(--line)}
+  .kpi:nth-last-child(-n+2){border-bottom:0}
   .line-item,.dish-line{grid-template-columns:1fr 1fr 1fr 30px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
   .line-item>label:first-child,.dish-line>label:first-child{grid-column:1/4;grid-row:1}
   .line-item>button.x,.dish-line>button.x{grid-column:4;grid-row:1}
@@ -149,9 +159,9 @@ function renderDash(){
   const over=db.dishes.filter(d=>d.price>0&&dishPct(d)>db.settings.targetPct).sort((a,b)=>dishPct(b)-dishPct(a));
   const avgPct=db.dishes.length?db.dishes.reduce((s,d)=>s+dishPct(d),0)/db.dishes.length:0;
   if(!db.ingredients.length){
-    app.innerHTML=`<div class="card"><h2>歡迎使用 👋</h2>
-      <p>三個步驟就能開始：</p><ol><li>到「登錄進貨」輸入一張進貨單（食材會自動建立）</li><li>到「菜單成本」把招牌菜的用料填進去</li><li>回到這裡看成本率和漲價提醒</li></ol>
-      <p class="muted">想先看看效果？</p><button class="b p" onclick="loadDemo()">載入示範資料</button></div>`;
+    app.innerHTML=`<div class="card"><h2>開始使用</h2>
+      <p>照這個順序：</p><ol><li>到「登錄進貨」輸入一張進貨單（食材會自動建立）</li><li>到「菜單成本」把招牌菜的用料填進去</li><li>回到這裡看成本率和漲價提醒</li></ol>
+      <p class="muted">也可以先載入示範資料看看。</p><button class="b p" onclick="loadDemo()">載入示範資料</button></div>`;
     return;
   }
   app.innerHTML=`
@@ -161,8 +171,8 @@ function renderDash(){
     <div class="kpi"><div class="l">菜色平均成本率</div><div class="v">${fmt(avgPct)}%</div><div class="s">目標 ${db.settings.targetPct}%</div></div>
     <div class="kpi"><div class="l">超標菜色</div><div class="v" style="color:${over.length?'var(--bad)':'inherit'}">${over.length}</div><div class="s">共 ${db.dishes.length} 道</div></div>
   </div>
-  <div class="card" style="margin-top:14px"><h2>⚠️ 需要注意</h2>
-    ${ups.length||over.length?'':'<div class="empty">目前沒有異常，成本控制得很好 👍</div>'}
+  <div class="card" style="margin-top:16px"><h2>需要注意</h2>
+    ${ups.length||over.length?'':'<div class="empty">目前沒有漲價或超標的項目。</div>'}
     ${ups.map(x=>{const hit=db.dishes.filter(d=>d.lines.some(l=>l.ingId===x.i.id));
       return `<div class="alert">${esc(x.i.name)} 漲了 <b>${fmt(x.c)}%</b>（${money(prevPrice(x.i))} → ${money(curPrice(x.i))}／${x.i.unit}）${hit.length?`，影響 ${hit.map(d=>esc(d.name)).join('、')}`:''}</div>`}).join('')}
     ${over.map(d=>{const c=dishCost(d),need=c/(db.settings.targetPct/100);
@@ -301,7 +311,7 @@ function spark(h){
   const v=h.slice(-12).map(x=>x.price), mn=Math.min(...v), mx=Math.max(...v), w=110, ht=26;
   const pts=v.map((y,k)=>`${(k/(v.length-1)*w).toFixed(1)},${(mx===mn?ht/2:ht-(y-mn)/(mx-mn)*ht).toFixed(1)}`).join(' ');
   const up=v[v.length-1]>v[0];
-  return `<svg width="${w}" height="${ht+4}" viewBox="0 -2 ${w} ${ht+4}"><polyline points="${pts}" fill="none" stroke="${up?'#b3261e':'#1f6f4a'}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+  return `<svg width="${w}" height="${ht+4}" viewBox="0 -2 ${w} ${ht+4}"><polyline points="${pts}" fill="none" stroke="${up?'#c0291f':'#1a1a1a'}" stroke-width="2" stroke-linejoin="round"/></svg>`;
 }
 
 /* ---- 菜單成本 ---- */
