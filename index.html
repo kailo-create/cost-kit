@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f4a">
+<title>食材成本小幫手</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#f5f6f2; --card:#fff; --ink:#1d2420; --muted:#6b746e; --line:#e3e6e0;
+  --brand:#1f6f4a; --brand-soft:#e6f1ea; --warn:#b4541a; --warn-soft:#fbeee4;
+  --bad:#b3261e; --bad-soft:#fbe9e7; --ok:#2e7d32;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-size:15px;line-height:1.5}
+header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:14px 18px calc(10px) ;padding-top:max(14px,env(safe-area-inset-top))}
+header h1{margin:0;font-size:18px;font-weight:600;letter-spacing:.5px}
+header .sub{font-size:12px;opacity:.8}
+nav{display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);padding:6px 10px;position:sticky;top:58px;z-index:4}
+nav button{flex:0 0 auto;border:0;background:none;padding:8px 14px;border-radius:999px;font-size:14px;color:var(--muted);cursor:pointer}
+nav button.on{background:var(--brand-soft);color:var(--brand);font-weight:600}
+main{max-width:980px;margin:0 auto;padding:16px 14px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:16px}
+.card h3{margin:14px 0 8px;font-size:14px;color:var(--muted);font-weight:600}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:24px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand)}
+.tag.up{background:var(--bad-soft);color:var(--bad)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.down{background:#e8f3ff;color:#1565c0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>label{flex:1 1 140px}
+label{display:block;font-size:12px;color:var(--muted)}
+input,select,textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);margin-top:3px}
+input:focus,select:focus{outline:2px solid var(--brand-soft);border-color:var(--brand)}
+button.b{font:inherit;border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:8px;cursor:pointer;white-space:nowrap}
+button.p{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
+button.x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:18px;padding:2px 6px}
+button.link{border:0;background:none;color:var(--brand);cursor:pointer;padding:0;font:inherit}
+.muted{color:var(--muted);font-size:13px}
+.empty{color:var(--muted);text-align:center;padding:20px;font-size:14px}
+.alert{border-left:4px solid var(--bad);background:var(--bad-soft);padding:10px 12px;border-radius:8px;margin:6px 0;font-size:14px}
+.alert.w{border-color:var(--warn);background:var(--warn-soft)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand)}
+.bar i.over{background:var(--bad)}
+.line-item{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:6px;align-items:end;margin-bottom:6px}
+.dish-line{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:6px;align-items:end;margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2420;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+.hidden{display:none}
+@media (max-width:600px){
+  .line-item,.dish-line{grid-template-columns:1fr 1fr 1fr 30px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+  .line-item>label:first-child,.dish-line>label:first-child{grid-column:1/4;grid-row:1}
+  .line-item>button.x,.dish-line>button.x{grid-column:4;grid-row:1}
+  .hide-m{display:none}
+}
+@media print{nav,header,button{display:none!important}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="storeTitle">食材成本小幫手</h1>
+  <div class="sub">進貨記帳 · 漲價提醒 · 菜單成本率</div>
+</header>
+<nav id="tabs">
+  <button data-t="dash" class="on">總覽</button>
+  <button data-t="buy">登錄進貨</button>
+  <button data-t="ing">食材價格</button>
+  <button data-t="dish">菜單成本</button>
+  <button data-t="set">設定</button>
+</nav>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ========= 單位換算 ========= */
+const UNITS = {
+  'g':{d:'w',f:1}, 'kg':{d:'w',f:1000}, '台斤':{d:'w',f:600}, '兩':{d:'w',f:37.5},
+  'ml':{d:'v',f:1}, 'L':{d:'v',f:1000},
+  '個':{d:'個',f:1}, '顆':{d:'顆',f:1}, '包':{d:'包',f:1}, '盒':{d:'盒',f:1}, '箱':{d:'箱',f:1}, '把':{d:'把',f:1}
+};
+const BUY_UNITS = ['kg','台斤','g','L','ml','個','顆','包','盒','箱','把'];
+function convPrice(price,from,to){ const a=UNITS[from],b=UNITS[to]; if(!a||!b||a.d!==b.d) return null; return price/a.f*b.f; }
+function recipeUnitsFor(u){ const d=UNITS[u]?.d; return Object.keys(UNITS).filter(k=>UNITS[k].d===d); }
+
+/* ========= 資料 ========= */
+const KEY='rck-v1';
+const blank=()=>({settings:{storeName:'',targetPct:32,alertPct:8},ingredients:[],purchases:[],dishes:[]});
+let db=load();
+function load(){ try{const s=localStorage.getItem(KEY); if(s) return Object.assign(blank(),JSON.parse(s));}catch(e){} return blank(); }
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){toast('無法儲存（瀏覽器限制），請記得匯出備份');} }
+const uid=()=>Math.random().toString(36).slice(2,10);
+const ymd=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+const today=()=>ymd(new Date());
+const fmt=n=>(Math.round(n*10)/10).toLocaleString('zh-TW');
+const money=n=>'$'+Math.round(n).toLocaleString('zh-TW');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ing=id=>db.ingredients.find(i=>i.id===id);
+function curPrice(i){ const h=i?.history||[]; return h.length?h[h.length-1].price:0; }
+function prevPrice(i){ const h=i?.history||[]; return h.length>1?h[h.length-2].price:null; }
+function changePct(i){ const p=prevPrice(i), c=curPrice(i); return (p&&p>0)?(c-p)/p*100:null; }
+
+/* 菜單一道菜的成本 */
+function lineCost(l){
+  const i=ing(l.ingId); if(!i) return 0;
+  const bu=UNITS[i.unit], ru=UNITS[l.unit]; if(!bu||!ru||bu.d!==ru.d) return 0;
+  const perBase=curPrice(i)/bu.f;           // 每 1 g / ml / 個 的價格
+  const yieldPct=Math.max(1,Math.min(100,+l.yieldPct||100));
+  return perBase*ru.f*(+l.qty||0)/(yieldPct/100);
+}
+const dishCost=d=>d.lines.reduce((s,l)=>s+lineCost(l),0);
+const dishPct=d=>d.price>0?dishCost(d)/d.price*100:0;
+
+/* ========= UI ========= */
+const app=document.getElementById('app');
+let tab='dash';
+document.getElementById('tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  tab=b.dataset.t; document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b)); render(); window.scrollTo(0,0);
+});
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200);}
+function render(){
+  document.getElementById('storeTitle').textContent=(db.settings.storeName?db.settings.storeName+'｜':'')+'食材成本小幫手';
+  ({dash:renderDash,buy:renderBuy,ing:renderIng,dish:renderDish,set:renderSet})[tab]();
+}
+
+/* ---- 總覽 ---- */
+function renderDash(){
+  const now=new Date(), ym=today().slice(0,7);
+  const last=ymd(new Date(now.getFullYear(),now.getMonth()-1,1)).slice(0,7);
+  const day=String(Math.min(now.getDate(),new Date(now.getFullYear(),now.getMonth(),0).getDate())).padStart(2,'0');
+  const sumMonth=(m,upTo)=>db.purchases.filter(p=>p.date.startsWith(m)&&(!upTo||p.date.slice(8)<=upTo)).reduce((s,p)=>s+p.lines.reduce((a,l)=>a+l.qty*l.price,0),0);
+  const thisM=sumMonth(ym), lastM=sumMonth(last,day);
+  const ups=db.ingredients.map(i=>({i,c:changePct(i)})).filter(x=>x.c!==null&&x.c>=db.settings.alertPct).sort((a,b)=>b.c-a.c);
+  const over=db.dishes.filter(d=>d.price>0&&dishPct(d)>db.settings.targetPct).sort((a,b)=>dishPct(b)-dishPct(a));
+  const avgPct=db.dishes.length?db.dishes.reduce((s,d)=>s+dishPct(d),0)/db.dishes.length:0;
+  if(!db.ingredients.length){
+    app.innerHTML=`<div class="card"><h2>歡迎使用 👋</h2>
+      <p>三個步驟就能開始：</p><ol><li>到「登錄進貨」輸入一張進貨單（食材會自動建立）</li><li>到「菜單成本」把招牌菜的用料填進去</li><li>回到這裡看成本率和漲價提醒</li></ol>
+      <p class="muted">想先看看效果？</p><button class="b p" onclick="loadDemo()">載入示範資料</button></div>`;
+    return;
+  }
+  app.innerHTML=`
+  <div class="grid kpis">
+    <div class="kpi"><div class="l">本月進貨金額</div><div class="v">${money(thisM)}</div><div class="s">上月同期 ${money(lastM)}${lastM?`（${thisM>=lastM?'+':''}${fmt((thisM-lastM)/lastM*100)}%）`:''}</div></div>
+    <div class="kpi"><div class="l">漲價中的食材</div><div class="v" style="color:${ups.length?'var(--bad)':'inherit'}">${ups.length}</div><div class="s">漲幅 ≥ ${db.settings.alertPct}%</div></div>
+    <div class="kpi"><div class="l">菜色平均成本率</div><div class="v">${fmt(avgPct)}%</div><div class="s">目標 ${db.settings.targetPct}%</div></div>
+    <div class="kpi"><div class="l">超標菜色</div><div class="v" style="color:${over.length?'var(--bad)':'inherit'}">${over.length}</div><div class="s">共 ${db.dishes.length} 道</div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h2>⚠️ 需要注意</h2>
+    ${ups.length||over.length?'':'<div class="empty">目前沒有異常，成本控制得很好 👍</div>'}
+    ${ups.map(x=>{const hit=db.dishes.filter(d=>d.lines.some(l=>l.ingId===x.i.id));
+      return `<div class="alert">${esc(x.i.name)} 漲了 <b>${fmt(x.c)}%</b>（${money(prevPrice(x.i))} → ${money(curPrice(x.i))}／${x.i.unit}）${hit.length?`，影響 ${hit.map(d=>esc(d.name)).join('、')}`:''}</div>`}).join('')}
+    ${over.map(d=>{const c=dishCost(d),need=c/(db.settings.targetPct/100);
+      return `<div class="alert w">${esc(d.name)} 成本率 <b>${fmt(dishPct(d))}%</b>，超過目標。若要回到 ${db.settings.targetPct}%，售價約需 ${money(Math.ceil(need/5)*5)}（目前 ${money(d.price)}）</div>`}).join('')}
+  </div>
+  <div class="card"><h2>菜色成本率</h2>
+    ${db.dishes.length?`<table><tr><th>菜色</th><th class="n">成本</th><th class="n">售價</th><th>成本率</th></tr>
+    ${db.dishes.slice().sort((a,b)=>dishPct(b)-dishPct(a)).map(d=>{const p=dishPct(d);return `<tr><td>${esc(d.name)}</td><td class="n">${money(dishCost(d))}</td><td class="n">${money(d.price)}</td>
+      <td style="min-width:120px"><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i class="${p>db.settings.targetPct?'over':''}" style="width:${Math.min(100,p)}%"></i></div><span style="font-variant-numeric:tabular-nums;width:48px;text-align:right">${fmt(p)}%</span></div></td></tr>`}).join('')}</table>`:'<div class="empty">還沒有菜色</div>'}
+  </div>
+  <div class="card"><h2>本月各供應商進貨</h2>${supplierTable(ym)}</div>`;
+}
+function supplierTable(ym){
+  const m={}; db.purchases.filter(p=>p.date.startsWith(ym)).forEach(p=>{const t=p.lines.reduce((a,l)=>a+l.qty*l.price,0); m[p.supplier||'未填']=(m[p.supplier||'未填']||0)+t;});
+  const rows=Object.entries(m).sort((a,b)=>b[1]-a[1]); const tot=rows.reduce((s,r)=>s+r[1],0);
+  if(!rows.length) return '<div class="empty">本月還沒有進貨紀錄</div>';
+  return `<table><tr><th>供應商</th><th class="n">金額</th><th class="n">占比</th></tr>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${money(r[1])}</td><td class="n">${fmt(r[1]/tot*100)}%</td></tr>`).join('')}</table>`;
+}
+
+/* ---- 登錄進貨 ---- */
+let draft=null;
+function newDraft(){ draft={date:today(),supplier:'',note:'',lines:[{name:'',qty:'',unit:'kg',price:''}]}; }
+function renderBuy(){
+  if(!draft) newDraft();
+  const names=db.ingredients.map(i=>`<option value="${esc(i.name)}">`).join('');
+  const suppliers=[...new Set(db.purchases.map(p=>p.supplier).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join('');
+  app.innerHTML=`
+  <div class="card"><h2>登錄一張進貨單</h2>
+    <div class="row">
+      <label>日期<input type="date" id="bDate" value="${draft.date}"></label>
+      <label>供應商<input id="bSup" list="supList" value="${esc(draft.supplier)}" placeholder="例：○○菜行"></label>
+    </div>
+    <datalist id="supList">${suppliers}</datalist><datalist id="ingList">${names}</datalist>
+    <h3>品項（單價＝每個單位的價格）</h3>
+    <div id="lines">${draft.lines.map((l,k)=>`
+      <div class="line-item" data-k="${k}">
+        <label>食材<input list="ingList" data-f="name" value="${esc(l.name)}" placeholder="例：高麗菜"></label>
+        <label>數量<input type="number" inputmode="decimal" step="any" data-f="qty" value="${l.qty}"></label>
+        <label>單位<select data-f="unit">${BUY_UNITS.map(u=>`<option ${u===l.unit?'selected':''}>${u}</option>`).join('')}</select></label>
+        <label>單價<input type="number" inputmode="decimal" step="any" data-f="price" value="${l.price}"></label>
+        <button class="x" title="刪除" onclick="delLine(${k})">✕</button>
+        <div class="muted" style="grid-column:1/-1" id="hint${k}">${lineHint(l)}</div>
+      </div>`).join('')}</div>
+    <div class="row" style="margin-top:6px"><button class="b" onclick="addLine()">＋ 再加一項</button></div>
+    <label style="margin-top:10px">備註<input id="bNote" value="${esc(draft.note)}"></label>
+    <div class="row" style="justify-content:space-between;margin-top:14px">
+      <div>合計 <b id="bTot">${money(draftTotal())}</b></div>
+      <button class="b p" onclick="savePurchase()">儲存進貨單</button>
+    </div>
+  </div>
+  <div class="card"><h2>最近的進貨單</h2>${recentPurchases()}</div>`;
+  app.querySelectorAll('#lines .line-item').forEach(row=>{
+    row.addEventListener('input',e=>{
+      const f=e.target.dataset.f; if(!f) return; const k=+row.dataset.k; draft.lines[k][f]=e.target.value;
+      if(f==='name'){ const i=db.ingredients.find(x=>x.name===e.target.value.trim()); if(i){draft.lines[k].unit=i.unit; row.querySelector('[data-f=unit]').value=i.unit; if(!draft.lines[k].price){draft.lines[k].price=curPrice(i); row.querySelector('[data-f=price]').value=curPrice(i);} } }
+      document.getElementById('hint'+k).innerHTML=lineHint(draft.lines[k]);
+      document.getElementById('bTot').textContent=money(draftTotal());
+    });
+  });
+  ['bDate','bSup','bNote'].forEach(id=>document.getElementById(id).addEventListener('input',e=>{draft[{bDate:'date',bSup:'supplier',bNote:'note'}[id]]=e.target.value;}));
+}
+function draftTotal(){return draft.lines.reduce((s,l)=>s+(+l.qty||0)*(+l.price||0),0);}
+function lineHint(l){
+  const i=db.ingredients.find(x=>x.name===String(l.name).trim()); if(!i||!l.price) return i?`上次 ${money(curPrice(i))}／${i.unit}`:'';
+  const cp=convPrice(+l.price,l.unit,i.unit);
+  if(cp===null) return `<span class="tag warn">注意：此食材平常以「${i.unit}」計價，「${l.unit}」無法換算，這筆不會更新單價</span>`;
+  const conv=i.unit!==l.unit?`（換算 ${money(cp)}／${i.unit}）`:'';
+  const c=curPrice(i); if(!c) return conv; const p=(cp-c)/c*100;
+  if(Math.abs(p)<0.5) return `與上次相同 ${money(c)}／${i.unit}${conv}`;
+  return `<span class="tag ${p>=db.settings.alertPct?'up':p>0?'warn':'down'}">${p>0?'▲':'▼'} ${fmt(Math.abs(p))}%</span> 上次 ${money(c)}／${i.unit}${conv}`;
+}
+function addLine(){draft.lines.push({name:'',qty:'',unit:'kg',price:''});renderBuy();}
+function delLine(k){draft.lines.splice(k,1); if(!draft.lines.length) draft.lines.push({name:'',qty:'',unit:'kg',price:''}); renderBuy();}
+function savePurchase(){
+  const lines=draft.lines.filter(l=>String(l.name).trim()&&+l.qty>0&&+l.price>=0&&l.price!=='');
+  if(!lines.length) return toast('請至少填一項食材、數量和單價');
+  const p={id:uid(),date:draft.date||today(),supplier:draft.supplier.trim(),note:draft.note.trim(),lines:[]};
+  const alerts=[],skipped=[];
+  lines.forEach(l=>{
+    const name=String(l.name).trim(); let i=db.ingredients.find(x=>x.name===name);
+    if(!i){ i={id:uid(),name,unit:l.unit,supplier:p.supplier,history:[]}; db.ingredients.push(i); }
+    const price=+l.price, hp=convPrice(price,l.unit,i.unit);
+    if(hp!==null){
+      const c=curPrice(i); if(c&&(hp-c)/c*100>=db.settings.alertPct) alerts.push(`${name} ▲${fmt((hp-c)/c*100)}%`);
+      i.history.push({date:p.date,price:hp,supplier:p.supplier}); i.history.sort((a,b)=>a.date.localeCompare(b.date));
+    } else skipped.push(name);
+    if(p.supplier) i.supplier=p.supplier;
+    p.lines.push({ingId:i.id,name,qty:+l.qty,unit:l.unit,price,hp});
+  });
+  db.purchases.push(p); save(); newDraft();
+  toast((alerts.length?'已儲存。漲價：'+alerts.join('、'):'進貨單已儲存')+(skipped.length?`（${skipped.join('、')} 單位不同，未更新單價）`:'')); renderBuy();
+}
+function recentPurchases(){
+  const ps=db.purchases.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,15);
+  if(!ps.length) return '<div class="empty">還沒有進貨紀錄</div>';
+  return `<table><tr><th>日期</th><th>供應商</th><th class="hide-m">品項</th><th class="n">金額</th><th></th></tr>${ps.map(p=>`<tr><td>${p.date.slice(5)}</td><td>${esc(p.supplier||'—')}</td><td class="hide-m muted">${p.lines.map(l=>esc(l.name)).join('、')}</td><td class="n">${money(p.lines.reduce((a,l)=>a+l.qty*l.price,0))}</td><td><button class="x" onclick="delPurchase('${p.id}')" title="刪除">✕</button></td></tr>`).join('')}</table>`;
+}
+function delPurchase(id){
+  if(!confirm('刪除這張進貨單？（食材價格紀錄會一起移除）')) return;
+  const p=db.purchases.find(x=>x.id===id);
+  p.lines.forEach(l=>{const i=ing(l.ingId); if(i){const hp=l.hp!==undefined?l.hp:l.price; if(hp===null) return; const k=i.history.findIndex(h=>h.date===p.date&&h.price===hp); if(k>=0) i.history.splice(k,1);}});
+  db.purchases=db.purchases.filter(x=>x.id!==id); save(); render();
+}
+
+/* ---- 食材價格 ---- */
+let ingFilter='';
+function renderIng(){
+  const list=db.ingredients.filter(i=>!ingFilter||i.name.includes(ingFilter)||(i.supplier||'').includes(ingFilter))
+    .sort((a,b)=>(changePct(b)??-999)-(changePct(a)??-999));
+  app.innerHTML=`<div class="card"><h2>食材價格</h2>
+    <input id="ingQ" placeholder="搜尋食材或供應商" value="${esc(ingFilter)}">
+    ${list.length?`<table style="margin-top:10px"><tr><th>食材</th><th class="n">目前單價</th><th>變化</th><th class="hide-m">價格走勢</th><th class="hide-m">供應商</th><th></th></tr>
+    ${list.map(i=>{const c=changePct(i);return `<tr><td>${esc(i.name)}</td><td class="n">${money(curPrice(i))}<span class="muted">／${i.unit}</span></td>
+      <td>${c===null?'<span class="muted">—</span>':`<span class="tag ${c>=db.settings.alertPct?'up':c>0?'warn':c<0?'down':''}">${c>0?'▲':c<0?'▼':''}${fmt(Math.abs(c))}%</span>`}</td>
+      <td class="hide-m">${spark(i.history)}</td><td class="hide-m muted">${esc(i.supplier||'')}</td>
+      <td style="white-space:nowrap"><button class="link" onclick="renameIng('${i.id}')">改名</button> <button class="x" title="刪除" onclick="delIng('${i.id}')">✕</button></td></tr>`}).join('')}</table>`:`<div class="empty">${ingFilter?'找不到符合的食材':'還沒有食材，登錄進貨後會自動出現'}</div>`}
+  </div>`;
+  const q=document.getElementById('ingQ');
+  const go=()=>{ingFilter=q.value;renderIng();const n=document.getElementById('ingQ');n.focus();n.setSelectionRange(n.value.length,n.value.length);};
+  q.addEventListener('input',e=>{if(!e.isComposing) go();});
+  q.addEventListener('compositionend',go);
+}
+function renameIng(id){
+  const i=ing(id); const n=(prompt('新的食材名稱',i.name)||'').trim(); if(!n||n===i.name) return;
+  if(db.ingredients.some(x=>x.name===n)) return toast('已經有同名的食材');
+  i.name=n; db.purchases.forEach(p=>p.lines.forEach(l=>{if(l.ingId===id) l.name=n;})); save(); render(); toast('已改名');
+}
+function delIng(id){
+  const i=ing(id), used=db.dishes.filter(d=>d.lines.some(l=>l.ingId===id));
+  if(used.length) return toast(`${i.name} 還在 ${used.map(d=>d.name).join('、')} 裡使用，請先從菜色移除`);
+  if(!confirm(`刪除食材「${i.name}」？（過去的進貨單會保留）`)) return;
+  db.ingredients=db.ingredients.filter(x=>x.id!==id); save(); render();
+}
+function spark(h){
+  if(h.length<2) return '<span class="muted">資料不足</span>';
+  const v=h.slice(-12).map(x=>x.price), mn=Math.min(...v), mx=Math.max(...v), w=110, ht=26;
+  const pts=v.map((y,k)=>`${(k/(v.length-1)*w).toFixed(1)},${(mx===mn?ht/2:ht-(y-mn)/(mx-mn)*ht).toFixed(1)}`).join(' ');
+  const up=v[v.length-1]>v[0];
+  return `<svg width="${w}" height="${ht+4}" viewBox="0 -2 ${w} ${ht+4}"><polyline points="${pts}" fill="none" stroke="${up?'#b3261e':'#1f6f4a'}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
+
+/* ---- 菜單成本 ---- */
+let editDish=null;
+function renderDish(){
+  if(editDish) return renderDishEdit();
+  app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">菜單成本</h2><button class="b p" onclick="startDish()">＋ 新增菜色</button></div>
+    ${db.dishes.length?`<table style="margin-top:10px"><tr><th>菜色</th><th class="n">成本</th><th class="n">售價</th><th class="n">成本率</th><th class="n hide-m">毛利</th><th></th></tr>
+    ${db.dishes.map(d=>{const c=dishCost(d),p=dishPct(d);return `<tr><td><button class="link" onclick="startDish('${d.id}')">${esc(d.name)}</button></td><td class="n">${money(c)}</td><td class="n">${money(d.price)}</td>
+      <td class="n"><span class="tag ${p>db.settings.targetPct?'up':''}">${fmt(p)}%</span></td><td class="n hide-m">${money(d.price-c)}</td><td><button class="x" onclick="delDish('${d.id}')">✕</button></td></tr>`}).join('')}</table>`
+    :'<div class="empty">把招牌菜的用料填進來，就能算出每一道的成本率</div>'}
+    <p class="muted">成本會隨最新進貨價自動更新。損耗率：例如高麗菜去外葉後只剩 85% 能用，就填 85。</p></div>`;
+}
+function startDish(id){
+  const d=id?db.dishes.find(x=>x.id===id):null;
+  editDish=d?JSON.parse(JSON.stringify(d)):{id:uid(),name:'',price:'',lines:[],_new:true};
+  if(!editDish.lines.length) editDish.lines.push({ingId:'',qty:'',unit:'g',yieldPct:100});
+  render();
+}
+function renderDishEdit(){
+  const d=editDish;
+  const opts=sel=>`<option value="">選擇食材</option>`+db.ingredients.map(i=>`<option value="${i.id}" ${i.id===sel?'selected':''}>${esc(i.name)}（${money(curPrice(i))}/${i.unit}）</option>`).join('');
+  const c=dishCost(d), p=d.price>0?c/d.price*100:0;
+  app.innerHTML=`<div class="card"><h2>${d._new?'新增菜色':'編輯菜色'}</h2>
+    <div class="row"><label>菜名<input id="dName" value="${esc(d.name)}" placeholder="例：招牌雞腿飯"></label><label>售價<input id="dPrice" type="number" inputmode="decimal" value="${d.price}"></label></div>
+    <h3>用料（一份的用量）</h3>
+    ${db.ingredients.length?'':'<div class="alert w">還沒有食材。請先到「登錄進貨」輸入一次進貨，食材就會出現在這裡。</div>'}
+    <div id="dLines">${d.lines.map((l,k)=>{const i=ing(l.ingId);const us=i?recipeUnitsFor(i.unit):['g'];return `
+      <div class="dish-line" data-k="${k}">
+        <label>食材<select data-f="ingId">${opts(l.ingId)}</select></label>
+        <label>用量<input type="number" inputmode="decimal" step="any" data-f="qty" value="${l.qty}"></label>
+        <label>單位<select data-f="unit">${us.map(u=>`<option ${u===l.unit?'selected':''}>${u}</option>`).join('')}</select></label>
+        <label>可用率%<input type="number" inputmode="decimal" data-f="yieldPct" value="${l.yieldPct}"></label>
+        <button class="x" onclick="editDish.lines.splice(${k},1);renderDishEdit()">✕</button>
+        <div class="muted" style="grid-column:1/-1">${i?'這項成本 '+money(lineCost(l)):''}</div>
+      </div>`}).join('')}</div>
+    <button class="b" onclick="editDish.lines.push({ingId:'',qty:'',unit:'g',yieldPct:100});renderDishEdit()">＋ 加用料</button>
+    <div class="card" style="margin-top:14px;background:var(--brand-soft);border:0">
+      <div class="row" style="justify-content:space-between"><div>每份成本 <b>${money(c)}</b></div><div>成本率 <b style="color:${p>db.settings.targetPct?'var(--bad)':'var(--ok)'}">${fmt(p)}%</b></div>
+      <div>建議售價（成本率 ${db.settings.targetPct}%）<b>${c?money(Math.ceil(c/(db.settings.targetPct/100)/5)*5):'—'}</b></div></div>
+    </div>
+    <div class="row" style="justify-content:flex-end"><button class="b" onclick="editDish=null;render()">取消</button><button class="b p" onclick="saveDish()">儲存</button></div>
+  </div>`;
+  document.getElementById('dName').oninput=e=>d.name=e.target.value;
+  document.getElementById('dPrice').onchange=e=>{d.price=+e.target.value||0;renderDishEdit();};
+  app.querySelectorAll('.dish-line').forEach(row=>row.addEventListener('change',e=>{
+    const f=e.target.dataset.f; if(!f) return; const l=d.lines[+row.dataset.k]; l[f]=f==='ingId'||f==='unit'?e.target.value:+e.target.value;
+    if(f==='ingId'){const i=ing(l.ingId); if(i){const us=recipeUnitsFor(i.unit); l.unit=us.includes('g')?'g':us.includes('ml')?'ml':us[0];}}
+    renderDishEdit();
+  }));
+}
+function saveDish(){
+  const d=editDish; if(!d.name.trim()) return toast('請填菜名');
+  d.lines=d.lines.filter(l=>l.ingId&&+l.qty>0); delete d._new; d.price=+d.price||0;
+  const k=db.dishes.findIndex(x=>x.id===d.id); if(k>=0) db.dishes[k]=d; else db.dishes.push(d);
+  save(); editDish=null; toast('已儲存'); render();
+}
+function delDish(id){ if(confirm('刪除這道菜？')){db.dishes=db.dishes.filter(x=>x.id!==id);save();render();} }
+
+/* ---- 設定 ---- */
+function renderSet(){
+  const s=db.settings;
+  app.innerHTML=`<div class="card"><h2>店家設定</h2>
+    <div class="row"><label>店名<input id="sName" value="${esc(s.storeName)}"></label>
+    <label>目標成本率 %<input id="sTarget" type="number" value="${s.targetPct}"></label>
+    <label>漲價提醒門檻 %<input id="sAlert" type="number" value="${s.alertPct}"></label></div>
+    <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="b p" onclick="saveSet()">儲存設定</button></div></div>
+  <div class="card"><h2>備份與匯出</h2>
+    <p class="muted">資料只存在這台裝置的瀏覽器裡，不會上傳到任何地方。建議每週匯出一次備份。</p>
+    <div class="row"><button class="b" onclick="exportJSON()">匯出備份檔</button>
+    <label class="b" style="display:inline-block;color:var(--ink);font-size:15px;cursor:pointer">匯入備份<input type="file" accept=".json" class="hidden" onchange="importJSON(this.files[0])"></label>
+    <button class="b" onclick="exportCSV()">匯出進貨明細（Excel 可開）</button>
+    <button class="b" onclick="window.print()">列印本頁</button></div></div>
+  <div class="card"><h2>示範與重置</h2><div class="row"><button class="b" onclick="loadDemo()">載入示範資料</button><button class="b" style="color:var(--bad)" onclick="resetAll()">清除全部資料</button></div></div>
+  <p class="muted" style="text-align:center">食材成本小幫手 v1.1 · 買斷授權版</p>`;
+}
+function saveSet(){
+  db.settings.storeName=document.getElementById('sName').value.trim();
+  const num=(id,def)=>{const v=document.getElementById(id).value; return v===''||isNaN(+v)?def:+v;};
+  db.settings.targetPct=Math.min(100,Math.max(1,num('sTarget',32)));
+  db.settings.alertPct=Math.max(0,num('sAlert',8));
+  save(); toast('設定已儲存'); render();
+}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+function exportJSON(){download(`食材成本備份-${today()}.json`,JSON.stringify(db,null,1),'application/json');}
+function importJSON(f){ if(!f) return; const r=new FileReader(); r.onload=()=>{try{const d=JSON.parse(r.result); if(!d.ingredients) throw 0; if(confirm('匯入會覆蓋目前資料，確定？')){db=Object.assign(blank(),d);save();toast('匯入完成');render();}}catch(e){toast('檔案格式不對');}}; r.readAsText(f); }
+function exportCSV(){
+  const rows=[['日期','供應商','食材','數量','單位','單價','小計']];
+  db.purchases.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(p=>p.lines.forEach(l=>rows.push([p.date,p.supplier,l.name,l.qty,l.unit,l.price,l.qty*l.price])));
+  download(`進貨明細-${today()}.csv`,'﻿'+rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv');
+}
+function resetAll(){ if(confirm('確定清除全部資料？這個動作無法復原，建議先匯出備份。')){db=blank();save();draft=null;render();} }
+
+/* ---- 示範資料 ---- */
+function loadDemo(){
+  if(db.ingredients.length&&!confirm('載入示範資料會覆蓋目前資料，確定？')) return;
+  db=blank(); db.settings.storeName='示範早午餐店';
+  const d=n=>{const x=new Date();x.setDate(x.getDate()-n);return ymd(x);};
+  const items=[ // name, unit, supplier, [prices over time]
+    ['高麗菜','台斤','大安菜行',[22,24,25,35]],['洋蔥','kg','大安菜行',[38,38,40,41]],['牛番茄','kg','大安菜行',[60,62,75,88]],
+    ['去骨雞腿','kg','好雞肉品',[165,165,168,170]],['雞蛋','盒','好雞肉品',[65,65,68,68]],['吐司','個','麥香烘焙',[45,45,45,45]],
+    ['鮮奶','L','鮮乳行',[92,92,95,95]],['培根','kg','好雞肉品',[260,260,255,255]],['米','kg','米糧行',[48,48,50,50]],['青蔥','台斤','大安菜行',[60,70,95,120]]];
+  items.forEach(([name,unit,sup,prices])=>{db.ingredients.push({id:uid(),name,unit,supplier:sup,history:prices.map((p,k)=>({date:d((prices.length-1-k)*10+1),price:p,supplier:sup}))});});
+  [...new Set(items.map(x=>x[2]))].forEach((sup,si)=>{for(let k=0;k<4;k++){const lines=db.ingredients.filter(i=>i.supplier===sup).map(i=>({ingId:i.id,name:i.name,qty:[5,3,10,2][k%4]+si,unit:i.unit,price:i.history[k].price}));db.purchases.push({id:uid(),date:d((3-k)*10+1),supplier:sup,note:'',lines});}});
+  const I=n=>db.ingredients.find(i=>i.name===n).id;
+  db.dishes=[
+    {id:uid(),name:'招牌雞腿飯',price:180,lines:[{ingId:I('去骨雞腿'),qty:220,unit:'g',yieldPct:92},{ingId:I('米'),qty:150,unit:'g',yieldPct:100},{ingId:I('高麗菜'),qty:80,unit:'g',yieldPct:85},{ingId:I('雞蛋'),qty:0.1,unit:'盒',yieldPct:100},{ingId:I('青蔥'),qty:10,unit:'g',yieldPct:80}]},
+    {id:uid(),name:'培根蛋吐司',price:85,lines:[{ingId:I('吐司'),qty:0.25,unit:'個',yieldPct:100},{ingId:I('培根'),qty:40,unit:'g',yieldPct:100},{ingId:I('雞蛋'),qty:0.1,unit:'盒',yieldPct:100},{ingId:I('牛番茄'),qty:30,unit:'g',yieldPct:90}]},
+    {id:uid(),name:'番茄炒蛋飯',price:95,lines:[{ingId:I('牛番茄'),qty:180,unit:'g',yieldPct:90},{ingId:I('雞蛋'),qty:0.2,unit:'盒',yieldPct:100},{ingId:I('米'),qty:150,unit:'g',yieldPct:100},{ingId:I('青蔥'),qty:15,unit:'g',yieldPct:80},{ingId:I('洋蔥'),qty:30,unit:'g',yieldPct:90}]},
+    {id:uid(),name:'鮮奶茶',price:65,lines:[{ingId:I('鮮奶'),qty:200,unit:'ml',yieldPct:100}]}];
+  save(); tab='dash'; document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==='dash')); toast('已載入示範資料'); render();
+}
+
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>
